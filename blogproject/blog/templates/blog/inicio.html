@@ -1,0 +1,61 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}Mi Blog Profesional{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Publicaciones</h1>
+
+<!-- Formulario de nueva publicación -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-md-6">
+                {{ form.titulo.label_tag }}
+                {{ form.titulo }}
+            </div>
+            <div class="col-md-12">
+                {{ form.contenido.label_tag }}
+                {{ form.contenido }}
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Publicar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de publicaciones -->
+{% for publicacion in publicaciones %}
+<div class="card mb-3">
+    <div class="card-body">
+        <!-- Título con badge si es admin -->
+        <h5 class="card-title">
+            {{ publicacion.titulo }}
+            {% if publicacion.autor.is_superuser %}
+                <span class="badge bg-primary">Admin</span>
+            {% endif %}
+        </h5>
+
+        <!-- Información del autor y fecha -->
+        <small class="text-muted">
+            Por {{ publicacion.autor.username }} | {{ publicacion.fecha_creacion }}
+        </small>
+
+        <!-- Contenido de la publicación -->
+        <p class="card-text mt-2">{{ publicacion.contenido }}</p>
+
+        <!-- Botones solo para superusuario -->
+        {% if user.is_superuser %}
+        <div class="mt-2">
+            <a href="{% url 'editar_publicacion' publicacion.id %}" class="btn btn-warning btn-sm">Editar</a>
+            <a href="{% url 'eliminar_publicacion' publicacion.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<p>No hay publicaciones aún.</p>
+{% endfor %}
+{% endblock %}
+
